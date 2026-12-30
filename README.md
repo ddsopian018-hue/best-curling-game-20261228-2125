@@ -13,8 +13,8 @@ Mouse aims, ↑/↓ (or wheel) sets weight, Q/E sets curl, 1–4 calls the shot,
 ## Run it
 
 ```sh
-node main.ts
-# then open http://localhost:8080
+node main.ts --serve
+# then open http://localhost:8080  (game/ is the static page; main.ts hands it in with dossier.json)
 ```
 
 ---

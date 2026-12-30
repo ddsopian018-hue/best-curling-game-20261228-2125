@@ -301,6 +301,31 @@ const sw=$('bSweep');sw.addEventListener('mousedown',()=>sweeping=true);
 sw.addEventListener('mouseup',()=>sweeping=false);sw.addEventListener('mouseleave',()=>sweeping=false);
 sw.addEventListener('touchstart',e=>{e.preventDefault();sweeping=true;},{passive:false});
 sw.addEventListener('touchend',()=>sweeping=false);
+/* Screenshot states (?shot=aim|play|end): seed a real mid-match position so the
+   maker's screenshots show the sheet, both teams, the hammer and the score. */
+const shotQ=new URLSearchParams(location.search).get('shot');
+if(shotQ){
+ const mk=(x,y,team,trail)=>({x,y,vx:0,vy:0,team,rot:.6,spin:1,shot:0,dead:false,trail:trail||[]});
+ mode='ai';end=3;hammer=0;score=[3,2];endScores=[[2,1],[1,1]];thrown=[2,3];turn=0;
+ stones=[mk(676,354,0),mk(632,316,1),mk(596,382,0),mk(716,300,1),mk(468,296,1),mk(540,428,0)];
+ phase='aim';shot=0;power=56;aim=-.045;curlDir=1;sweepStam=100;
+ msg='YOU to throw — stone 3 of 4. Vera sits shot; freeze or take her out?';
+ sub='End 3 of 4 · you hold the hammer · aim with mouse, weight with ↑↓, Space to throw.';
+ if(shotQ==='play'){
+   const trail=[];for(let i=0;i<=26;i++){const t=i/26;
+     trail.push({x:150+t*330,y:330-Math.sin(t*2.2)*26-t*14});}
+   const live=mk(492,290,0,trail);live.vx=210;live.vy=-26;live.spin=1;
+   stones.push(live);moving=live;phase='slide';sweeping=true;bend=1;keys['d']=true;sweepStam=64;
+   thrown=[3,3];
+   msg='YOU throws a draw — sweepers bend it around the guard!';
+   sub='HOLD SPACE to sweep · A/D bends it while sweeping · stamina draining.';}
+ if(shotQ==='end'){
+   phase='between';thrown=[4,4];score=[5,2];endScores=[[2,1,2],[1,1,0]];hammer=1;
+   stones=[mk(632,316,0),mk(676,354,0),mk(596,382,1),mk(716,300,1),mk(468,296,1),mk(540,428,0)];
+   msg='YOU scores 2 in end 3! Hammer passes to VERA.';
+   sub='Click / press Space for end 4 of 4 — the last end decides it.';}
+ document.getElementById('help').style.display='none';helpOn=false;
+}
 let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;
  if(!paused){holdKeys(dt);
